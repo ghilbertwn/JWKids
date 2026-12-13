@@ -18,10 +18,11 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
       - name: Instalar NDK
         run: |
-          sdkmanager "ndk;${NDK_VERSION}" "platforms;android-34" "build-tools;34.0.0"
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "ndk;${NDK_VERSION}"
           echo "NDK_HOME=$ANDROID_HOME/ndk/${NDK_VERSION}" >> $GITHUB_ENV
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -37,7 +38,7 @@ jobs:
         run: cargo tauri android build --apk --target aarch64
       - name: Assinar APK
         run: |
-          BT=$ANDROID_HOME/build-tools/34.0.0
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
           APK=$(find src-tauri/gen/android -name "*release-unsigned.apk" | head -1)
           keytool -genkeypair -keystore ks.jks -alias kids -keyalg RSA -keysize 2048 -validity 10000 -storepass kidsplayer -keypass kidsplayer -dname "CN=Kids Player"
           $BT/zipalign -p -f 4 "$APK" aligned.apk
