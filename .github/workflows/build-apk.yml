@@ -36,6 +36,9 @@ jobs:
           MA="$(find src-tauri/gen/android -name MainActivity.kt | head -1)"
           cp android/MainActivity.kt "$MA"
           sed -i 's/setImmersive/applyImmersive/g' "$MA"
+          RES=src-tauri/gen/android/app/src/main/res
+          find "$RES" -name 'ic_launcher*' -delete
+          cp -r android-res/. "$RES"/
       - name: Compilar APK
         run: cargo tauri android build --apk --target aarch64
       - name: Assinar APK
