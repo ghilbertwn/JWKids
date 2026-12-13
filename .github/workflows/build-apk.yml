@@ -33,7 +33,9 @@ jobs:
         run: |
           cargo tauri icon app-icon.png
           cargo tauri android init
-          cp android/MainActivity.kt "$(find src-tauri/gen/android -name MainActivity.kt | head -1)"
+          MA="$(find src-tauri/gen/android -name MainActivity.kt | head -1)"
+          cp android/MainActivity.kt "$MA"
+          sed -i 's/setImmersive/applyImmersive/g' "$MA"
       - name: Compilar APK
         run: cargo tauri android build --apk --target aarch64
       - name: Assinar APK
